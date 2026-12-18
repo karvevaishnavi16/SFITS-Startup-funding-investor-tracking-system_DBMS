@@ -1,2 +1,14 @@
 node_modules/
+
 .env
+.env.*
+!.env.example
+
+*.log
+coverage/
+
+Backend/scripts/tmp_debug_equity.js
+
+.vscode/
+.DS_Store
+Thumbs.db
