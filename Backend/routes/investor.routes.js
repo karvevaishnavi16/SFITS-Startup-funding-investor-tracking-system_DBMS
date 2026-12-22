@@ -1,3 +1,17 @@
+const {
+    getMyInvestments
+} = require("../controllers/equity.controller");
+
+const {
+    commitmentSchema
+} = require("../validators/commitment.validator");
+
+const {
+    submitCommitment,
+    getMyCommitments,
+    withdrawCommitment
+} = require("../controllers/commitment.controller");
+
 const express = require("express");
 const router = express.Router();
 
@@ -52,5 +66,22 @@ router.patch(
     respondInvitation
 );
 
+// Submit investment commitment
+router.post(
+    "/invitations/:invitation_id/commitment",
+    validate(commitmentSchema),
+    submitCommitment
+);
+// View investor commitments
+router.get("/commitments", getMyCommitments);
+
+// Withdraw pending commitment
+router.patch(
+    "/commitments/:commitment_id/withdraw",
+    withdrawCommitment
+);
+
+// View confirmed investments
+router.get("/investments", getMyInvestments);
 
 module.exports = router;

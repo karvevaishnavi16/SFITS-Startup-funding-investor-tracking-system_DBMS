@@ -1,4 +1,15 @@
 const {
+    getCapTable,
+    getEquityHistory
+} = require("../controllers/equity.controller");
+
+const {
+    getRoundCommitments,
+    rejectCommitment,
+    confirmCommitment
+} = require("../controllers/commitment.controller");
+
+const {
     invitationSchema
 } = require("../validators/investor.validator");
 
@@ -160,6 +171,41 @@ router.get(
     "/:startup_id/rounds/:round_id/invitations",
     requireStartupOwner,
     getRoundInvitations
+);
+
+// View commitments received for a funding round
+router.get(
+    "/:startup_id/rounds/:round_id/commitments",
+    requireStartupOwner,
+    getRoundCommitments
+);
+
+// Reject an investment commitment
+router.patch(
+    "/:startup_id/rounds/:round_id/commitments/:commitment_id/reject",
+    requireStartupOwner,
+    rejectCommitment
+);
+
+// Confirm commitment and automatically update equity
+router.patch(
+    "/:startup_id/rounds/:round_id/commitments/:commitment_id/confirm",
+    requireStartupOwner,
+    confirmCommitment
+);
+
+// Current startup ownership
+router.get(
+    "/:startup_id/cap-table",
+    requireStartupOwner,
+    getCapTable
+);
+
+// Historical ownership records
+router.get(
+    "/:startup_id/equity-history",
+    requireStartupOwner,
+    getEquityHistory
 );
 
 module.exports = router;

@@ -9,15 +9,21 @@ const startupSchema = z.object({
         .min(1900)
         .max(new Date().getFullYear()),
 
-    stage: z.string().trim().min(1).max(50),
+    stage: z.enum([
+    "Pre-Seed",
+    "Seed",
+    "Series A",
+    "Series B",
+    "Series C"
+]),
 
     industry_id: z.number().int().positive(),
 
-    city: z.string().trim().min(1).max(100),
+    city: z.string().trim().min(1).max(50),
 
-    state: z.string().trim().min(1).max(100),
+    state: z.string().trim().min(1).max(50),
 
-    country: z.string().trim().min(1).max(100)
+    country: z.string().trim().min(1).max(50)
 
 }).strict();
 

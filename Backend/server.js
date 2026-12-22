@@ -11,6 +11,10 @@ const startupRoutes = require("./routes/startup.routes");
 const authRoutes = require("./routes/auth.routes");
 const errorHandler = require("./middleware/errorHandler");
 
+const crmRoutes = require("./routes/crm.routes");
+
+const dashboardRoutes = require("./routes/dashboard.routes");
+const notificationRoutes = require("./routes/notification.routes");
 const app = express();
 
 
@@ -57,7 +61,9 @@ app.get("/api/health", async (req, res, next) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/startups", startupRoutes);
 app.use("/api/investors", investorRoutes);
-
+app.use("/api/crm", crmRoutes);
+app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/notifications", notificationRoutes);
 // ================= FRONTEND =================
 
 // Serve HTML, CSS, JavaScript and other frontend files

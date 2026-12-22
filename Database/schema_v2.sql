@@ -1,6 +1,6 @@
 CREATE DATABASE IF NOT EXISTS sfits_v2;
 USE sfits_v2;
-- Table 0: User login data
+--Table 0: User login data
 CREATE TABLE IF NOT EXISTS USERS (
     user_id INT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(100) NOT NULL,
