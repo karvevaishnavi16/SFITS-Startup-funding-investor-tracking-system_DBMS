@@ -81,63 +81,6 @@
       </div>
     </div>
 
-    <script>
-      const authCard = document.getElementById("authCard");
-      const entryDirection = sessionStorage.getItem("auth-entry");
-
-      if (entryDirection === "from-login") {
-        authCard.classList.add("auth-card-enter-right");
-      } else {
-        authCard.classList.add("auth-card-enter-left");
-      }
-      sessionStorage.removeItem("auth-entry");
-
-      document.querySelectorAll("[data-auth-switch='login']").forEach((link) => {
-        link.addEventListener("click", function (e) {
-          e.preventDefault();
-          sessionStorage.setItem("auth-entry", "from-signup");
-          authCard.classList.remove("auth-card-enter-left", "auth-card-enter-right");
-          authCard.classList.add("auth-card-exit-right");
-          setTimeout(() => {
-            window.location.href = this.getAttribute("href");
-          }, 420);
-        });
-      });
-
-      document.getElementById("signupForm").addEventListener("submit", async function (e) {
-        e.preventDefault();
-
-        const username = document.getElementById("username").value;
-        const email = document.getElementById("email").value;
-        const password = document.getElementById("password").value;
-        const role = document.getElementById("role").value;
-
-        if (!role) {
-          alert("Please select a role");
-          return;
-        }
-
-        try {
-          const res = await fetch("http://localhost:5000/signup", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ username, email, password, role }),
-          });
-
-          const msg = await res.text();
-
-          if (!res.ok) {
-            alert(msg);
-            return;
-          }
-
-          alert("Account created successfully!");
-          window.location.href = "login.html";
-        } catch (err) {
-          alert("Server error. Make sure backend is running.");
-          console.error(err);
-        }
-      });
-    </script>
+    <script src="auth.js" defer></script>
   </body>
 </html>

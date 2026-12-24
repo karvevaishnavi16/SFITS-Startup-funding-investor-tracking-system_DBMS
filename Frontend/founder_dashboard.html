@@ -34,7 +34,7 @@
           <li><a href="pages/investors.html"><span class="nav-icon"><i class="ri-user-follow-line"></i></span> Investors</a></li>
         </ul>
         <div class="sidebar-bottom">
-          <a href="welcome.html" onclick="localStorage.clear()"><i class="ri-logout-box-r-line"></i> Logout</a>
+          <a href="logout.html"><i class="ri-logout-box-r-line"></i> Logout</a>
         </div>
       </nav>
 
@@ -52,7 +52,7 @@
           </div>
           <div class="dashboard-toolbar__actions">
             <div class="dashboard-toolbar__select-wrap">
-              <select id="startupSwitcher" onchange="switchStartup(this.value)" class="dashboard-toolbar__select">
+              <select id="startupSwitcher" class="dashboard-toolbar__select">
                 <option value="">Switch Startup...</option>
               </select>
             </div>
@@ -157,135 +157,16 @@
             <a href="pages/captable.html" class="btn btn-green btn-sm" style="text-decoration:none;"><i class="ri-pie-chart-line"></i> View Cap Table</a>
           </div>
         </div>
+        <p id="founderDashboardError" class="mt-5 text-sm" role="alert" hidden></p>
+        <p id="founderEmptyState" class="mt-5 text-sm" style="color:var(--text-muted);" hidden></p>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-6">
+          <section class="panel-card rounded-2xl p-6" style="background:var(--bg-card);border:1px solid var(--border-glass);box-shadow:var(--shadow-sm);"><h2 class="text-sm font-bold uppercase tracking-wider mb-4" style="color:var(--text-muted);">Funding Progress</h2><div id="fundingProgressList" class="flex flex-col gap-3"></div></section>
+          <section class="panel-card rounded-2xl p-6" style="background:var(--bg-card);border:1px solid var(--border-glass);box-shadow:var(--shadow-sm);"><h2 class="text-sm font-bold uppercase tracking-wider mb-4" style="color:var(--text-muted);">Upcoming Follow-ups</h2><div id="followUpsList" class="flex flex-col gap-3"></div></section>
+          <section class="panel-card rounded-2xl p-6 lg:col-span-2" style="background:var(--bg-card);border:1px solid var(--border-glass);box-shadow:var(--shadow-sm);"><h2 class="text-sm font-bold uppercase tracking-wider mb-4" style="color:var(--text-muted);">Recent Notifications</h2><div id="founderNotifications" class="flex flex-col gap-3"></div></section>
+        </div>
       </div>
     </div>
 
-    <script>
-      document.getElementById("dateDisplay").textContent = new Date().toLocaleDateString("en-IN", {
-        weekday: "short",
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      });
-
-      window.onload = function () {
-        const user_id = localStorage.getItem("user_id");
-        const startup_id = localStorage.getItem("startup_id");
-        if (!user_id) {
-          window.location.href = "login.html";
-          return;
-        }
-
-        loadStartupSwitcher(user_id, startup_id);
-
-        if (!startup_id) {
-          document.getElementById("startupNameDisplay").textContent = "Select a startup";
-          return;
-        }
-
-        const savedName = localStorage.getItem("startup_name");
-        if (savedName) {
-          document.getElementById("startupNameDisplay").textContent = savedName;
-        }
-
-        loadDashboard(startup_id);
-      };
-
-      async function loadStartupSwitcher(user_id, currentStartupId) {
-        try {
-          const res = await fetch(`http://localhost:5000/startups/${user_id}`);
-          if (!res.ok) return;
-          const startups = await res.json();
-          const switcher = document.getElementById("startupSwitcher");
-          switcher.innerHTML = '<option value="">Select Startup...</option>';
-          startups.forEach((s) => {
-            const opt = document.createElement("option");
-            opt.value = s.startup_id;
-            opt.textContent = s.startup_name + (s.stage ? ` (${s.stage})` : "");
-            if (currentStartupId && s.startup_id === currentStartupId) {
-              opt.selected = true;
-            }
-            switcher.appendChild(opt);
-          });
-        } catch (err) {
-          console.error("Failed to load startups for switcher:", err);
-        }
-      }
-
-      function switchStartup(val) {
-        if (!val) return;
-        try {
-          const switcher = document.getElementById("startupSwitcher");
-          const selectedOption = switcher.options[switcher.selectedIndex];
-          const startupName = selectedOption.textContent.replace(/\s+\(.+\)$/, "");
-          localStorage.setItem("startup_id", val);
-          localStorage.setItem("startup_name", startupName);
-          document.getElementById("startupNameDisplay").textContent = startupName;
-          loadDashboard(val);
-          loadStartupSwitcher(localStorage.getItem("user_id"), val);
-        } catch (e) {
-          console.error(e);
-        }
-      }
-
-      function formatCurrency(value) {
-        if (!value) return "Rs 0";
-        if (value >= 1000000) return "Rs " + (value / 1000000).toFixed(2) + "M";
-        if (value >= 1000) return "Rs " + (value / 1000).toFixed(1) + "K";
-        return "Rs " + value;
-      }
-
-      async function loadDashboard(startup_id) {
-        if (!startup_id) startup_id = localStorage.getItem("startup_id");
-        try {
-          const res = await fetch(`http://localhost:5000/startupDashboard/${startup_id}`);
-          if (!res.ok) {
-            const errorText = await res.text();
-            throw new Error(`Server error: ${res.status} ${errorText}`);
-          }
-          const data = await res.json();
-          if (!data) return;
-
-          if (data.startup_name) {
-            document.getElementById("startupNameDisplay").textContent = data.startup_name;
-            localStorage.setItem("startup_name", data.startup_name);
-          }
-
-          const raised = Number(data.total_funding ?? 0);
-          const target = Number(data.target_funding ?? 0);
-          document.getElementById("funding").innerText = `${formatCurrency(raised)} / ${formatCurrency(target)}`;
-          const percent = target > 0 ? (raised / target) * 100 : 0;
-          document.getElementById("fundingPercent").innerText = percent.toFixed(1) + "% funded";
-          document.getElementById("fundingBar").style.width = Math.min(percent, 100) + "%";
-          document.getElementById("investors").innerText = data.total_investors ?? 0;
-          document.getElementById("equity").innerText = data.founder_equity != null ? Number(data.founder_equity).toFixed(2) + "%" : "-";
-          document.getElementById("stage").innerText = data.stage != null ? data.stage : "-";
-          document.getElementById("round").innerText = data.latest_round != null ? data.latest_round : "-";
-          document.getElementById("valuation").innerText = data.valuation != null && data.valuation > 0 ? formatCurrency(data.valuation) : "-";
-        } catch (err) {
-          console.error("Error:", err);
-          alert("Failed to load dashboard: " + err.message);
-        }
-      }
-    </script>
-  <script>
-(function() {
-  var name = localStorage.getItem("username") || "User";
-  var role = localStorage.getItem("role") || "Member";
-  var initials = name.split(" ").map(function(w){return w[0]||"";}).join("").slice(0,2).toUpperCase();
-  var brand = document.querySelector(".sidebar-brand");
-  if (brand) {
-    var chip = document.createElement("div");
-    chip.className = "sidebar-user-chip";
-    chip.innerHTML = "<div class=\"sidebar-user-avatar\">" + initials + "</div><div class=\"sidebar-user-info\"><div class=\"sidebar-user-name\">" + name + "</div><div class=\"sidebar-user-role\">" + role + "</div></div>";
-    var title = brand.querySelector(".sidebar-title");
-    if (title && title.nextSibling) {
-      brand.insertBefore(chip, title.nextSibling);
-    } else {
-      brand.appendChild(chip);
-    }
-  }
-})();
-</script>
+    <script src="founder-dashboard.js" defer></script>
 </body>
 </html>

@@ -29,8 +29,24 @@ if (!process.env.JWT_SECRET) {
 
 // ================= MIDDLEWARE =================
 
-// Add security-related HTTP headers
-app.use(helmet());
+// Keep the browser policy narrow while allowing the assets used by the current UI.
+// Tailwind's CDN build requires eval; inline JavaScript remains blocked.
+app.use(helmet({
+    contentSecurityPolicy: {
+        directives: {
+            defaultSrc: ["'self'"],
+            baseUri: ["'self'"],
+            objectSrc: ["'none'"],
+            frameAncestors: ["'none'"],
+            scriptSrc: ["'self'", "https://cdn.tailwindcss.com", "https://cdn.jsdelivr.net", "'unsafe-eval'"],
+            styleSrc: ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net"],
+            fontSrc: ["'self'", "https://cdn.jsdelivr.net", "data:"],
+            imgSrc: ["'self'", "data:"],
+            connectSrc: ["'self'"],
+            formAction: ["'self'"]
+        }
+    }
+}));
 
 // Parse incoming JSON requests
 app.use(express.json({ limit: "100kb" }));
